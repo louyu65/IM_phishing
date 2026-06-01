@@ -16,6 +16,12 @@ router = APIRouter()
 templates = Jinja2Templates(directory="backend/templates")
 
 
+@router.get("/phish/done")
+async def submit_done(request: Request):
+    """提交成功后的提醒页面"""
+    return templates.TemplateResponse("phishing/done.html", {"request": request})
+
+
 @router.get("/phish/{campaign_id}")
 async def handle_click(
     campaign_id: int,
@@ -83,9 +89,3 @@ async def handle_submit(
     await record_submission(db, event.id, dict(form_data))
 
     return RedirectResponse(url="/phish/done", status_code=302)
-
-
-@router.get("/phish/done")
-async def submit_done(request: Request):
-    """提交成功后的提醒页面"""
-    return templates.TemplateResponse("phishing/done.html", {"request": request})
