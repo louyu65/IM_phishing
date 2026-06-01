@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.name }} - 详情{% endblock %}
+
+{% block content %}
+<a href="/" style="color:#999;font-size:13px;text-decoration:none;display:inline-block;margin-bottom:12px;">← 返回列表</a>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>{{ campaign.name }}</h2>
+        <span class="badge {% if campaign.status == 'active' %}badge-green{% else %}badge-red{% endif %}">{{ campaign.status }}</span>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-item">
+            <div class="num">{{ stats.total_clicks }}</div>
+            <div class="label">点击次数</div>
+        </div>
+        <div class="stat-item">
+            <div class="num">{{ stats.total_submissions }}</div>
+            <div class="label">提交次数</div>
+        </div>
+        <div class="stat-item">
+            <div class="num">{{ stats.unique_users }}</div>
+            <div class="label">独立用户</div>
+        </div>
+    </div>
+
+    <div style="font-size:13px;color:#666;margin-bottom:6px;">钓鱼链接（发送到飞书群）：</div>
+    <div class="link-box">{{ link }}</div>
+</div>
+
+<div class="card">
+    <h2>点击记录</h2>
+    {% if records %}
+    <table>
+        <thead>
+            <tr>
+                <th>用户</th>
+                <th>open_id</th>
+                <th>IP</th>
+                <th>点击时间</th>
+                <th>是否提交</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr>
+                <td><strong>{{ r.name }}</strong></td>
+                <td style="font-family:monospace;font-size:12px;color:#666;">{{ r.open_id[:20] }}{% if r.open_id|length > 20 %}...{% endif %}</td>
+                <td style="font-size:12px;">{{ r.ip }}</td>
+                <td style="font-size:13px;color:#666;">{{ r.clicked_at }}</td>
+                <td>
+                    {% if r.has_submit %}
+                    <span class="badge badge-green">已提交</span>
+                    {% else %}
+                    <span class="badge badge-orange">未提交</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.has_submit %}
+                    <span class="detail-toggle">查看详情</span>
+                    <pre>{{ r.form_data | tojson(indent=2) if r.form_data else '{}' }}</pre>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+        <p>暂无点击记录，把链接发到飞书群里试试</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

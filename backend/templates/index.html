@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}演练列表 - 钓鱼演练管理{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>新建演练</h2>
+    <form action="/campaigns/create" method="POST">
+        <div class="form-row">
+            <input type="text" name="name" placeholder="输入演练名称，如「5月安全测试」" required>
+            <button type="submit" class="btn btn-primary">创建</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>演练列表</h2>
+    {% if campaigns %}
+    <table>
+        <thead>
+            <tr>
+                <th>名称</th>
+                <th>点击</th>
+                <th>提交</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in campaigns %}
+            <tr>
+                <td><a href="/campaign/{{ c.id }}" style="color:#3370ff;text-decoration:none;font-weight:500;">{{ c.name }}</a></td>
+                <td><span class="badge badge-blue">{{ c.click_count }}</span></td>
+                <td><span class="badge badge-orange">{{ c.submit_count }}</span></td>
+                <td><span class="badge {% if c.status == 'active' %}badge-green{% else %}badge-red{% endif %}">{{ c.status }}</span></td>
+                <td style="color:#999;font-size:13px;">{{ c.created_at }}</td>
+                <td><a href="/campaign/{{ c.id }}" class="btn btn-primary btn-sm">详情</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+        <p>暂无演练，在上方输入名称创建一个</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>使用说明</h2>
+    <ol style="font-size:14px;color:#666;line-height:2;padding-left:20px;">
+        <li>点击「新建演练」，输入名称创建一个演练</li>
+        <li>进入演练详情页，复制钓鱼链接</li>
+        <li>将链接粘贴到飞书群中发送</li>
+        <li>用户点击链接后，系统自动获取其身份信息并记录</li>
+        <li>在详情页查看点击和提交记录</li>
+    </ol>
+</div>
+{% endblock %}
